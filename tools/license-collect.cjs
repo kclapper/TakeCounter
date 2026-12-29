@@ -14,11 +14,13 @@ const excludeFolders = [
     'build',
     'lib',
     'data',
-    'tmpl'
+    'tmpl',
+    'test'
 ]
 
 const excludePatterns = [
-    /take-counter.*/
+    /take-counter.*/,
+    /dist-.*/
 ]
 
 function folderMatchesExcludePattern(dirPath) {
@@ -139,7 +141,6 @@ async function findModuleDetails(modulesFound, itemPath) {
     }
 
     let moduleFound = {
-        name: path.basename(itemPath),
         path: itemPath,
         package: packageJson,
         license: {}
@@ -172,8 +173,6 @@ async function reshapeModuleDetails(moduleDetails) {
 
         if (details.package['name']) {
             reshaped['name'] = details.package['name']
-        } else {
-            reshaped['name'] = details['name']
         }
 
         if (details.package['version']) {
@@ -184,16 +183,17 @@ async function reshapeModuleDetails(moduleDetails) {
             reshaped['description'] = details.package['description']
         }
 
-        if (details.package['author'] || details.package['contributors']) {
-            let authors = []
-            if (details.package['author']) {
-                authors.push(details.package['author'])
-            }
-            if (details.package['contributors']) {
-                authors.push(...details.package['contributors'])
-            }
-            reshaped['authors'] = authors
+        let authors = []
+        if (details.package['author']) {
+            authors.push(details.package['author'])
         }
+        if (details.package['contributors']) {
+            authors.push(...details.package['contributors'])
+        }
+        if (details.package['collaborators']) {
+            authors.push(...details.package['collaborators'])
+        }
+        reshaped['authors'] = authors
 
         if (details.package['license']) {
             reshaped['license']['type'] = details.package['license']
@@ -203,6 +203,8 @@ async function reshapeModuleDetails(moduleDetails) {
             reshaped['license']['text'] = details.license['text']
         }
 
+        reshaped['path'] = details.path
+
         return reshaped
     })
     moduleDetails = moduleDetails.filter((details) => {
@@ -210,22 +212,8 @@ async function reshapeModuleDetails(moduleDetails) {
             return false
         }
 
-        let missingCount = 0
-        if (details.version === "") {
-            missingCount += 1
-        }
-        if (details.description === "") {
-            missingCount += 1
-        }
-        if (details.authors.length === 0) {
-            missingCount += 1
-        }
-        if (details.license.type === "") {
-            missingCount += 1
-        }
-
-        if (missingCount > 2) {
-            return false
+        if (details.version == '') {
+            return false;
         }
 
         return true
@@ -248,6 +236,8 @@ async function main() {
         lastUpdate: await lastNodeModulesUpdateOnDisk(),
         details: moduleDetails
     } 
+
+    console.log(`Collected license details for ${moduleDetails.length} packages`)
 
     await fs.writeFile(
         outputPath,
