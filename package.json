@@ -8,6 +8,8 @@
         "components"
     ],
     "scripts": {
+        "postinstall": "node tools/license-collect.cjs",
+        "license": "node tools/license-collect.cjs",
         "start": "npm start -w electron",
         "web": "npm start -w web",
         "web:build": "npm run -w web build",

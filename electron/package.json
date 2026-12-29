@@ -51,7 +51,6 @@
     "dependencies": {
         "bootstrap": "^5.3.6",
         "bootstrap-icons": "^1.13.1",
-        "common": "file:../common",
         "electron-squirrel-startup": "^1.0.1",
         "jest": "^29.7.0",
         "react": "^19.1.0",
